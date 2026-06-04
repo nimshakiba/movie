@@ -1,0 +1,19 @@
+{
+  "name": "media-center-electron",
+  "version": "1.0.0",
+  "description": "Media Center - manage movies and series locally with SQLite",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "rebuild": "electron-rebuild -f -w better-sqlite3"
+  },
+  "author": "your-name",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^25.0.0",
+    "electron-rebuild": "^3.2.9"
+  },
+  "dependencies": {
+    "better-sqlite3": "^8.4.0"
+  }
+}

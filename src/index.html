@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="fa">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdn.jsdelivr.net/npm; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net;">
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>مدیا سنتر</title>
+
+    <!-- SweetAlert2 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body dir="rtl">
+    <div id="app">
+      <aside id="sidebar">
+        <div class="brand">
+          <h2>مدیا سنتر</h2>
+        </div>
+        <nav>
+          <ul>
+            <li data-view="dashboard" class="active"><i class="fa fa-chart-line"></i> داشبورد</li>
+            <li data-view="sales"><i class="fa fa-shopping-cart"></i> فروش</li>
+            <li data-view="sales-list"><i class="fa fa-list"></i> لیست فروش</li>
+            <li class="menu-group">فیلم‌ها
+              <ul class="submenu">
+                <li data-view="movies" data-filter-country="Iran">ایرانی</li>
+                <li data-view="movies" data-filter-country="United States">خارجی</li>
+                <li data-view="movies" data-filter-genre="Animation">انیمیشن</li>
+                <li data-view="movies" data-filter-country="South Korea">کره‌ای</li>
+                <li data-view="movies" data-filter-country="India">هندی</li>
+                <li data-view="movies">متفرقه</li>
+              </ul>
+            </li>
+            <li class="menu-group">سریال‌ها
+              <ul class="submenu">
+                <li data-view="series" data-filter-country="Iran">ایرانی</li>
+                <li data-view="series" data-filter-country="United States">خارجی</li>
+                <li data-view="series" data-filter-genre="Animation">انیمیشن</li>
+                <li data-view="series" data-filter-country="South Korea">کره‌ای</li>
+                <li data-view="series" data-filter-country="India">هندی</li>
+                <li data-view="series">متفرقه</li>
+              </ul>
+            </li>
+            <li data-view="settings"><i class="fa fa-cog"></i> تنظیمات</li>
+          </ul>
+        </nav>
+      </aside>
+
+      <main id="main">
+        <header>
+          <div class="search-area">
+            <input id="searchInput" placeholder="جستجو..." />
+            <button id="btnFilter" title="فیلتر"><i class="fa fa-filter"></i></button>
+            <button id="btnAdd" title="افزودن"><i class="fa fa-plus"></i> افزودن</button>
+          </div>
+          <div class="page-title" id="pageTitle">داشبورد</div>
+        </header>
+
+        <section id="content">
+          <!-- Dashboard view -->
+          <div class="view" id="view-dashboard">
+            <h3>داشبورد</h3>
+            <p>خلاصه وضعیت رسانه‌ها</p>
+            <div id="dashboard-stats"></div>
+          </div>
+
+          <!-- Movies view -->
+          <div class="view hidden" id="view-movies">
+            <h3>فیلم‌ها</h3>
+
+            <div class="controls">
+              <label>کشور:
+                <select id="filterCountry" multiple></select>
+              </label>
+              <label>زبان:
+                <select id="filterLanguage">
+                  <option value="">همه</option>
+                  <option value="both">هر دو</option>
+                  <option value="Persian">فارسی</option>
+                  <option value="English">انگلیسی</option>
+                  <option value="Korean">کره‌ای</option>
+                  <option value="Hindi">هندی</option>
+                </select>
+              </label>
+              <label>ژانر:
+                <select id="filterGenres" multiple></select>
+              </label>
+            </div>
+
+            <table id="moviesTable">
+              <thead>
+                <tr>
+                  <th data-key="id">#</th>
+                  <th data-key="title">عنوان</th>
+                  <th data-key="country">کشور</th>
+                  <th data-key="language">زبان</th>
+                  <th data-key="genres">ژانرها</th>
+                  <th data-key="last">فایل / پوشه</th>
+                  <th>اقدامات</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+
+            <div class="pagination" id="moviesPagination"></div>
+          </div>
+
+          <!-- Series view -->
+          <div class="view hidden" id="view-series">
+            <h3>سریال‌ها</h3>
+
+            <div class="controls">
+              <label>کشور:
+                <select id="s_filterCountry" multiple></select>
+              </label>
+              <label>زبان:
+                <select id="s_filterLanguage">
+                  <option value="">همه</option>
+                  <option value="both">هر دو</option>
+                  <option value="Persian">فارسی</option>
+                  <option value="English">انگلیسی</option>
+                </select>
+              </label>
+              <label>ژانر:
+                <select id="s_filterGenres" multiple></select>
+              </label>
+            </div>
+
+            <table id="seriesTable">
+              <thead>
+                <tr>
+                  <th data-key="id">#</th>
+                  <th data-key="title">عنوان</th>
+                  <th data-key="country">کشور</th>
+                  <th data-key="language">زبان</th>
+                  <th data-key="genres">ژانرها</th>
+                  <th data-key="last_episode">آخرین قسمت</th>
+                  <th>اقدامات</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+
+            <div class="pagination" id="seriesPagination"></div>
+          </div>
+
+          <!-- Settings view (placeholder) -->
+          <div class="view hidden" id="view-settings">
+            <h3>تنظیمات</h3>
+            <p>تنظیمات برنامه</p>
+          </div>
+
+        </section>
+      </main>
+    </div>
+
+    <script src="./renderer.js"></script>
+  </body>
+</html>

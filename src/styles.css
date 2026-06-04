@@ -1,0 +1,158 @@
+/* Basic LTR aware styles, designed for Persian RTL layout */
+:root {
+  --sidebar-width: 260px;
+  --accent: #7B61FF;
+  --muted: #9aa0a6;
+  --bg: #f7f7fb;
+}
+
+html, body, #app {
+  height: 100%;
+  margin: 0;
+  font-family: "Vazir", "Segoe UI", Tahoma, sans-serif;
+  background: var(--bg);
+  color: #222;
+}
+
+#app {
+  display: flex;
+  height: 100%;
+}
+
+/* Sidebar */
+#sidebar {
+  width: var(--sidebar-width);
+  background: #fff;
+  border-left: 1px solid #e6e6e8;
+  padding: 16px;
+  box-sizing: border-box;
+  overflow-y: auto;
+}
+#sidebar .brand { text-align: center; margin-bottom: 10px; }
+#sidebar nav ul { list-style: none; padding: 0; margin: 0; }
+#sidebar nav ul li {
+  padding: 10px;
+  cursor: pointer;
+  border-radius: 6px;
+  margin-bottom: 4px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#sidebar nav ul li.active, #sidebar nav ul li:hover {
+  background: rgba(123,97,255,0.08);
+}
+#sidebar nav ul li .submenu { margin-top: 6px; padding-right: 12px; }
+#sidebar nav ul li .submenu li { padding: 6px 10px; font-size: 13px; }
+
+.menu-group { font-weight: 600; padding: 12px 8px; background: transparent; }
+
+/* Main area */
+#main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 18px;
+  background: white;
+  border-bottom: 1px solid #eee;
+}
+.search-area {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.search-area input {
+  width: 420px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid #e6e6e8;
+}
+.search-area button {
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: transparent;
+  border: 1px solid #e6e6e8;
+  cursor: pointer;
+}
+.search-area #btnAdd {
+  background: var(--accent);
+  color: white;
+  border: none;
+}
+
+#content {
+  padding: 18px;
+  overflow-y: auto;
+  height: calc(100vh - 74px);
+}
+
+/* Tables */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 1px 0 rgba(0,0,0,0.03);
+}
+table thead th {
+  text-align: center;
+  padding: 10px;
+  background: #faf9ff;
+  font-weight: 600;
+  cursor: pointer;
+}
+table tbody td {
+  padding: 10px;
+  border-top: 1px solid #f1f1f3;
+  text-align: center;
+}
+.controls {
+  display: flex;
+  gap: 12px;
+  margin: 12px 0;
+  align-items: center;
+}
+.controls label { font-size: 14px; display:flex; gap:8px; align-items:center; }
+.controls select { padding: 6px; border-radius:6px; border:1px solid #e6e6e8; }
+
+/* actions */
+.actions button {
+  margin-left: 6px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+}
+.btn-play { background: #2ed573; color: white; }
+.btn-open { background: #31b0d8; color: white; }
+.btn-edit { background: #ffc107; color: #222; }
+.btn-delete { background: #ea5b5b; color: white; }
+
+.pagination {
+  margin-top: 12px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+}
+.pagination button {
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid #e6e6e8;
+  background: white;
+  cursor: pointer;
+}
+.hidden { display: none; }
+
+/* small screens */
+@media (max-width: 900px) {
+  #sidebar { display: none; }
+  .search-area input { width: 180px; }
+}
