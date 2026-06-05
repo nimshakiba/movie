@@ -1,0 +1,76 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", "Vazir", "Yekan", "Tahoma", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Fira Code", "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-gray-150: #f1f5f9;
+  --color-gray-205: #e2e8f0;
+  --color-gray-450: #94a3b8;
+  --color-gray-505: #64748b;
+  --color-gray-705: #334155;
+  --color-gray-805: #1e293b;
+  --color-gray-850: #1e293b;
+}
+
+@layer base {
+  body {
+    @apply transition-colors duration-250 bg-gray-50 dark:bg-[#0f172a] text-gray-800 dark:text-gray-200 antialiased;
+    font-feature-settings: "ss01", "ss02", "cv11";
+  }
+
+  /* Beautiful layout custom scrollbar for that premium Electron appearance */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    @apply bg-gray-100 dark:bg-[#111827];
+  }
+  ::-webkit-scrollbar-thumb {
+    @apply bg-gray-300 dark:bg-slate-800 rounded-md hover:bg-gray-400 dark:hover:bg-slate-700 transition-colors;
+  }
+}
+
+/* Animations subclasses */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes scaleIn {
+  from { opacity: 0; transform: scale(0.97); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.animate-fadeIn {
+  animation: fadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-scaleIn {
+  animation: scaleIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+.no-print {
+  @media print {
+    display: none !important;
+  }
+}
+
+/* Scrollbar hiding convenience class */
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Electron Dragging Support for Frameless Titlebar */
+.electron-drag {
+  -webkit-app-region: drag;
+}
+
+.electron-no-drag {
+  -webkit-app-region: no-drag;
+}
