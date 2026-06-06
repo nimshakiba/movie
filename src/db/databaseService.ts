@@ -3,14 +3,16 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { Movie, Series, Sale, AppSettings, MediaCategory, Season, Episode } from '../types';
+import { Movie, Series, Sale, AppSettings, MediaCategory, Season, Episode, Song, MusicPlaylist } from '../types';
 
 const STORAGE_KEYS = {
   MOVIES: 'mediacenter_movies',
   SERIES: 'mediacenter_series',
   SALES: 'mediacenter_sales',
   SETTINGS: 'mediacenter_settings',
-  INITIALIZED: 'mediacenter_initialized_v1'
+  SONGS: 'mediacenter_songs',
+  PLAYLISTS: 'mediacenter_playlists',
+  INITIALIZED: 'mediacenter_initialized_v2' // upgrade initializer key to trigger reseeding songs
 };
 
 const DEFAULT_SETTINGS: AppSettings = {
@@ -18,11 +20,16 @@ const DEFAULT_SETTINGS: AppSettings = {
   defaultPaths: {
     movies: 'D:\\Media\\Movies',
     series: 'D:\\Media\\Series',
-    backups: 'D:\\Media\\Backups'
+    backups: 'D:\\Media\\Backups',
+    music: 'D:\\Media\\Music'
   },
   pageSize: 20,
   defaultMoviePrice: 2000,
-  defaultSeriesPrice: 1500
+  defaultSeriesPrice: 1500,
+  shopName: 'مدیا سنتر',
+  shopAddress: 'تهران، مجتمع تجاری پایتخت، طبقه همکف، واحد ۱۲',
+  shopPhone: '۰۲۱-۸۸۸۸۸۸۸۸',
+  shopPhoneSecondary: '۰۹۱۲-۳۴۵۶۷۸۹'
 };
 
 // High-quality poster URLs from Unsplash representing the genres eloquently
@@ -40,6 +47,95 @@ const POSTERS = {
 };
 
 // Initial Seed Data
+const SEED_PLAYLISTS: MusicPlaylist[] = [
+  { id: 'p1', name: 'شاد', description: 'آهنگ‌های شاد، ریتمیک و مناسب مجالس و تالارها', color: 'emerald' },
+  { id: 'p2', name: 'غمگین', description: 'آهنگ‌های ملایم، احساسی و بارانی ملو', color: 'indigo' },
+  { id: 'p3', name: 'پاپ', description: 'جدیدترین آثار موسیقی پاپ ایران', color: 'sky' },
+  { id: 'p4', name: 'ماشین', description: 'کوبنده و بیس‌دار، مناسب جاده و سیستم خودرو', color: 'amber' },
+  { id: 'p5', name: 'نوستالژیک', description: 'خاطره‌انگیز و قدیمی دهه ۷۰ و ۸۰ شمسی', color: 'rose' },
+  { id: 'p6', name: 'سنتی', description: 'آثار اصیل و سنتی ایرانی با آواز دلنشین', color: 'orange' }
+];
+
+const SEED_SONGS: Song[] = [
+  {
+    id: 'so1',
+    titleFa: 'بارون اسیدی',
+    titleEn: 'Acid Rain',
+    artist: 'سیروان خسروی',
+    duration: 210,
+    quality: '320kbps',
+    filePath: 'D:\\Media\\Music\\Sirvan Khosravi - Baroone Asidi.mp3',
+    tags: ['شاد', 'پاپ', 'ماشین'],
+    addedAt: '2026-05-10T12:00:00Z'
+  },
+  {
+    id: 'so2',
+    titleFa: 'دانه دانه',
+    titleEn: 'Daneh Daneh',
+    artist: 'محسن یگانه',
+    duration: 204,
+    quality: '320kbps',
+    filePath: 'D:\\Media\\Music\\Mohsen Yeganeh - Daneh Daneh.mp3',
+    tags: ['شاد', 'پاپ', 'ماشین'],
+    addedAt: '2026-05-12T14:00:00Z'
+  },
+  {
+    id: 'so3',
+    titleFa: 'هم‌گناه',
+    titleEn: 'Hamgonah',
+    artist: 'علیرضا قربانی',
+    duration: 305,
+    quality: '320kbps',
+    filePath: 'D:\\Media\\Music\\Alireza Ghorbani - Hamgonah.mp3',
+    tags: ['غمگین', 'سنتی'],
+    addedAt: '2026-05-14T16:20:00Z'
+  },
+  {
+    id: 'so4',
+    titleFa: 'یار دبستانی من',
+    titleEn: 'Yare Dabestanie Man',
+    artist: 'جمشید جم',
+    duration: 240,
+    quality: '128kbps',
+    filePath: 'D:\\Media\\Music\\Jamshid Jam - Yare Dabestani.mp3',
+    tags: ['نوستالژیک'],
+    addedAt: '2026-05-16T18:00:00Z'
+  },
+  {
+    id: 'so5',
+    titleFa: 'گل عشق',
+    titleEn: 'Gole Eshgh',
+    artist: 'رضا بهرام',
+    duration: 195,
+    quality: '320kbps',
+    filePath: 'D:\\Media\\Music\\Reza Bahram - Gole Eshgh.mp3',
+    tags: ['شاد', 'پاپ'],
+    addedAt: '2026-05-18T20:30:00Z'
+  },
+  {
+    id: 'so6',
+    titleFa: 'حالم عوض میشه',
+    titleEn: 'Halam Avaz Mishe',
+    artist: 'شادمهر عقیلی',
+    duration: 220,
+    quality: '320kbps',
+    filePath: 'D:\\Media\\Music\\Shadmehr Aghili - Halam Avaz Mishe.mp3',
+    tags: ['پاپ', 'غمگین', 'ماشین'],
+    addedAt: '2026-05-20T22:15:00Z'
+  },
+  {
+    id: 'so7',
+    titleFa: 'چرا رفتی',
+    titleEn: 'Chera Rafti',
+    artist: 'همایون شجریان',
+    duration: 310,
+    quality: '320kbps',
+    filePath: 'D:\\Media\\Music\\Homayoun Shajarian - Chera Rafti.mp3',
+    tags: ['غمگین', 'سنتی'],
+    addedAt: '2026-05-22T23:45:00Z'
+  }
+];
+
 const SEED_MOVIES: Movie[] = [
   {
     id: 'm1',
@@ -379,7 +475,17 @@ class DatabaseService {
         localStorage.setItem(STORAGE_KEYS.SERIES, JSON.stringify(SEED_SERIES));
         localStorage.setItem(STORAGE_KEYS.SALES, JSON.stringify(SEED_SALES));
         localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(DEFAULT_SETTINGS));
+        localStorage.setItem(STORAGE_KEYS.SONGS, JSON.stringify(SEED_SONGS));
+        localStorage.setItem(STORAGE_KEYS.PLAYLISTS, JSON.stringify(SEED_PLAYLISTS));
         localStorage.setItem(STORAGE_KEYS.INITIALIZED, 'true');
+      } else {
+        // Self-repair check for users upgrading from v1
+        if (!localStorage.getItem(STORAGE_KEYS.SONGS)) {
+          localStorage.setItem(STORAGE_KEYS.SONGS, JSON.stringify(SEED_SONGS));
+        }
+        if (!localStorage.getItem(STORAGE_KEYS.PLAYLISTS)) {
+          localStorage.setItem(STORAGE_KEYS.PLAYLISTS, JSON.stringify(SEED_PLAYLISTS));
+        }
       }
     } catch (e) {
       console.error('Failed to initialize local persistence database:', e);
@@ -674,6 +780,92 @@ class DatabaseService {
     return updated;
   }
 
+  // SONGS CRUD
+  getSongs(): Song[] {
+    try {
+      const data = localStorage.getItem(STORAGE_KEYS.SONGS);
+      return data ? JSON.parse(data) : [];
+    } catch {
+      return [];
+    }
+  }
+
+  saveSongs(songs: Song[]) {
+    localStorage.setItem(STORAGE_KEYS.SONGS, JSON.stringify(songs));
+  }
+
+  addSong(song: Omit<Song, 'id' | 'addedAt'>): Song {
+    const songs = this.getSongs();
+    const newSong: Song = {
+      ...song,
+      id: 'so_' + Math.random().toString(36).substr(2, 9),
+      addedAt: new Date().toISOString()
+    };
+    songs.unshift(newSong);
+    this.saveSongs(songs);
+    this.logDBAction('INDEXEDDB', `INSERT INTO Songs (titleFa, artist, tags) VALUES ('${newSong.titleFa}', '${newSong.artist}', '${newSong.tags.join(",")}')`);
+    return newSong;
+  }
+
+  updateSong(id: string, updatedData: Partial<Song>): Song | null {
+    const songs = this.getSongs();
+    const idx = songs.findIndex(s => s.id === id);
+    if (idx === -1) return null;
+
+    songs[idx] = { ...songs[idx], ...updatedData };
+    this.saveSongs(songs);
+    this.logDBAction('INDEXEDDB', `UPDATE Songs SET titleFa='${songs[idx].titleFa}', artist='${songs[idx].artist}' WHERE id='${id}'`);
+    return songs[idx];
+  }
+
+  deleteSong(id: string): boolean {
+    let songs = this.getSongs();
+    const initialLen = songs.length;
+    songs = songs.filter(s => s.id !== id);
+    if (songs.length === initialLen) return false;
+
+    this.saveSongs(songs);
+    this.logDBAction('INDEXEDDB', `DELETE FROM Songs WHERE id='${id}'`);
+    return true;
+  }
+
+  // MUSIC PLAYLISTS / MOOD TAGS CRUD
+  getMusicPlaylists(): MusicPlaylist[] {
+    try {
+      const data = localStorage.getItem(STORAGE_KEYS.PLAYLISTS);
+      return data ? JSON.parse(data) : [];
+    } catch {
+      return [];
+    }
+  }
+
+  saveMusicPlaylists(playlists: MusicPlaylist[]) {
+    localStorage.setItem(STORAGE_KEYS.PLAYLISTS, JSON.stringify(playlists));
+  }
+
+  addMusicPlaylist(playlist: Omit<MusicPlaylist, 'id'>): MusicPlaylist {
+    const playlists = this.getMusicPlaylists();
+    const newPlaylist: MusicPlaylist = {
+      ...playlist,
+      id: 'p_' + Math.random().toString(36).substr(2, 9)
+    };
+    playlists.push(newPlaylist);
+    this.saveMusicPlaylists(playlists);
+    this.logDBAction('SQLITE', `INSERT INTO MusicPlaylists (name, description) VALUES ('${newPlaylist.name}', '${newPlaylist.description || ""}')`);
+    return newPlaylist;
+  }
+
+  deleteMusicPlaylist(id: string): boolean {
+    let playlists = this.getMusicPlaylists();
+    const initialLen = playlists.length;
+    playlists = playlists.filter(p => p.id !== id);
+    if (playlists.length === initialLen) return false;
+
+    this.saveMusicPlaylists(playlists);
+    this.logDBAction('SQLITE', `DELETE FROM MusicPlaylists WHERE id='${id}'`);
+    return true;
+  }
+
   // Backup & Import/Restore
   exportDatabase(): string {
     const backupObj = {
@@ -681,8 +873,10 @@ class DatabaseService {
       series: this.getSeries(),
       sales: this.getSales(),
       settings: this.getSettings(),
+      songs: this.getSongs(),
+      playlists: this.getMusicPlaylists(),
       backedUpAt: new Date().toISOString(),
-      version: '1.0'
+      version: '1.1'
     };
     this.logDBAction('SYSTEM', 'EXPORT DATABASE COMPLETED');
     return JSON.stringify(backupObj, null, 2);
@@ -696,6 +890,12 @@ class DatabaseService {
         localStorage.setItem(STORAGE_KEYS.SERIES, JSON.stringify(parsed.series));
         localStorage.setItem(STORAGE_KEYS.SALES, JSON.stringify(parsed.sales));
         localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(parsed.settings));
+        if (parsed.songs) {
+          localStorage.setItem(STORAGE_KEYS.SONGS, JSON.stringify(parsed.songs));
+        }
+        if (parsed.playlists) {
+          localStorage.setItem(STORAGE_KEYS.PLAYLISTS, JSON.stringify(parsed.playlists));
+        }
         localStorage.setItem(STORAGE_KEYS.INITIALIZED, 'true');
         this.logDBAction('SYSTEM', 'DATABASE RESTORE COMPLETED');
         return { success: true, message: 'دیتابیس با موفقیت بازیابی شد.' };
@@ -711,6 +911,8 @@ class DatabaseService {
     localStorage.removeItem(STORAGE_KEYS.SERIES);
     localStorage.removeItem(STORAGE_KEYS.SALES);
     localStorage.removeItem(STORAGE_KEYS.SETTINGS);
+    localStorage.removeItem(STORAGE_KEYS.SONGS);
+    localStorage.removeItem(STORAGE_KEYS.PLAYLISTS);
     localStorage.removeItem(STORAGE_KEYS.INITIALIZED);
     this.init();
     this.logDBAction('SYSTEM', 'DATABASE RESET TO FACTORY SEED DATA');

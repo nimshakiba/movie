@@ -1,8 +1,145 @@
 @import "tailwindcss";
 
+@variant dark (&:where(.dark, .dark *));
+
+/* IRANSansXFaNum */
+@font-face {
+  font-family: "IRANSansXFaNum";
+  src: url("../assets/fonts/IRANSansXFaNum-Regular.woff2") format("woff2"),
+       url("../assets/fonts/IRANSansXFaNum-Regular.woff") format("woff"),
+       url("../assets/fonts/IRANSansXFaNum-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IRANSansXFaNum";
+  src: url("../assets/fonts/IRANSansXFaNum-Bold.woff2") format("woff2"),
+       url("../assets/fonts/IRANSansXFaNum-Bold.woff") format("woff"),
+       url("../assets/fonts/IRANSansXFaNum-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* YekanBakh */
+@font-face {
+  font-family: "YekanBakh";
+  src: url("../assets/fonts/YekanBakh-Thin.woff2") format("woff2");
+  font-weight: 200;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "YekanBakh";
+  src: url("../assets/fonts/YekanBakh-Light.woff2") format("woff2");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "YekanBakh";
+  src: url("../assets/fonts/YekanBakh-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "YekanBakh";
+  src: url("../assets/fonts/YekanBakh-SemiBold.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "YekanBakh";
+  src: url("../assets/fonts/YekanBakh-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "YekanBakh";
+  src: url("../assets/fonts/YekanBakh-ExtraBold.woff2") format("woff2");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "YekanBakh";
+  src: url("../assets/fonts/YekanBakh-Black.woff2") format("woff2");
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* YekanBakhFaNum */
+@font-face {
+  font-family: "YekanBakhFaNum";
+  src: url("../assets/fonts/YekanBakhFaNum-Thin.woff2") format("woff2");
+  font-weight: 200;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "YekanBakhFaNum";
+  src: url("../assets/fonts/YekanBakhFaNum-Light.woff2") format("woff2");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "YekanBakhFaNum";
+  src: url("../assets/fonts/YekanBakhFaNum-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "YekanBakhFaNum";
+  src: url("../assets/fonts/YekanBakhFaNum-SemiBold.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "YekanBakhFaNum";
+  src: url("../assets/fonts/YekanBakhFaNum-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "YekanBakhFaNum";
+  src: url("../assets/fonts/YekanBakhFaNum-ExtraBold.woff2") format("woff2");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "YekanBakhFaNum";
+  src: url("../assets/fonts/YekanBakhFaNum-Black.woff2") format("woff2");
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
+
 @theme {
-  --font-sans: "Inter", "Vazir", "Yekan", "Tahoma", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "Fira Code", "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-sans: "IRANSansXFaNum", "YekanBakhFaNum", "YekanBakh", "Tahoma", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IRANSansXFaNum", "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
   --color-gray-150: #f1f5f9;
   --color-gray-205: #e2e8f0;
@@ -42,7 +179,10 @@
   from { opacity: 0; transform: scale(0.97); }
   to { opacity: 1; transform: scale(1); }
 }
-
+.select-all {
+    -webkit-user-select: unset !important;
+    user-select: unset !important;
+}
 .animate-fadeIn {
   animation: fadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
@@ -73,4 +213,8 @@
 
 .electron-no-drag {
   -webkit-app-region: no-drag;
+}
+td.p-4.font-mono.font-bold.text-emerald-600.dark\:text-\[\#10b981\] {
+    font-family: 'IRANSansXFaNum';
+    font-size: 15px;
 }

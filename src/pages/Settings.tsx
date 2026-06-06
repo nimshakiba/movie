@@ -28,11 +28,19 @@ export default function SettingsPage({ onSettingsChange }: { onSettingsChange: (
   // Storage Paths
   const [pathMovies, setPathMovies] = useState('');
   const [pathSeries, setPathSeries] = useState('');
+  const [pathMusic, setPathMusic] = useState('');
   const [pathBackups, setPathBackups] = useState('');
+
   const [pageSize, setPageSize] = useState<20 | 50 | 100>(20);
   const [theme, setTheme] = useState<'light' | 'dark'>('dark');
   const [defaultMoviePrice, setDefaultMoviePrice] = useState(2000);
   const [defaultSeriesPrice, setDefaultSeriesPrice] = useState(1500);
+
+  // Shop Info
+  const [shopName, setShopName] = useState('');
+  const [shopAddress, setShopAddress] = useState('');
+  const [shopPhone, setShopPhone] = useState('');
+  const [shopPhoneSecondary, setShopPhoneSecondary] = useState('');
 
   // Load paste string
   const [restoreJson, setRestoreJson] = useState('');
@@ -40,6 +48,13 @@ export default function SettingsPage({ onSettingsChange }: { onSettingsChange: (
 
   useEffect(() => {
     loadSettings();
+
+    const handleThemeChangeExternal = () => {
+      const s = dbService.getSettings();
+      setTheme(s.theme);
+    };
+    window.addEventListener('theme_changed', handleThemeChangeExternal);
+    return () => window.removeEventListener('theme_changed', handleThemeChangeExternal);
   }, []);
 
   const loadSettings = () => {
@@ -47,11 +62,43 @@ export default function SettingsPage({ onSettingsChange }: { onSettingsChange: (
     setSettings(s);
     setPathMovies(s.defaultPaths.movies);
     setPathSeries(s.defaultPaths.series);
+    setPathMusic(s.defaultPaths.music || 'D:\\Media\\Music');
     setPathBackups(s.defaultPaths.backups);
     setPageSize(s.pageSize);
     setTheme(s.theme);
     setDefaultMoviePrice(s.defaultMoviePrice !== undefined ? s.defaultMoviePrice : 2000);
     setDefaultSeriesPrice(s.defaultSeriesPrice !== undefined ? s.defaultSeriesPrice : 1500);
+    setShopName(s.shopName || '');
+    setShopAddress(s.shopAddress || '');
+    setShopPhone(s.shopPhone || '');
+    setShopPhoneSecondary(s.shopPhoneSecondary || '');
+  };
+
+  const triggerFolderBrowser = (type: 'movies' | 'series' | 'music' | 'backups', currentVal: string) => {
+    if (window.electronAPI) {
+      window.electronAPI.selectDirectory().then((dir) => {
+        if (dir) {
+          if (type === 'movies') setPathMovies(dir);
+          if (type === 'series') setPathSeries(dir);
+          if (type === 'music') setPathMusic(dir);
+          if (type === 'backups') setPathBackups(dir);
+        }
+      }).catch((err) => console.error(err));
+    } else {
+      const promptMsg = {
+        movies: 'مسیر پوشه فیلم‌ها را وارد کنید:',
+        series: 'مسیر پوشه سریال‌ها را وارد کنید:',
+        music: 'مسیر پوشه موسیقی را وارد کنید:',
+        backups: 'مسیر پوشه پشتیبان‌گیری را وارد کنید:'
+      }[type];
+      const input = window.prompt(`(شبیه‌ساز آنلاین) ${promptMsg}`, currentVal);
+      if (input !== null) {
+        if (type === 'movies') setPathMovies(input);
+        if (type === 'series') setPathSeries(input);
+        if (type === 'music') setPathMusic(input);
+        if (type === 'backups') setPathBackups(input);
+      }
+    }
   };
 
   const handleSavePaths = (e: React.FormEvent) => {
@@ -60,12 +107,17 @@ export default function SettingsPage({ onSettingsChange }: { onSettingsChange: (
       defaultPaths: {
         movies: pathMovies,
         series: pathSeries,
+        music: pathMusic,
         backups: pathBackups
       },
       pageSize,
       theme,
       defaultMoviePrice: Number(defaultMoviePrice) || 2000,
-      defaultSeriesPrice: Number(defaultSeriesPrice) || 1500
+      defaultSeriesPrice: Number(defaultSeriesPrice) || 1500,
+      shopName,
+      shopAddress,
+      shopPhone,
+      shopPhoneSecondary
     });
     setSettings(updated);
     onSettingsChange(updated);
@@ -229,11 +281,19 @@ export default function SettingsPage({ onSettingsChange }: { onSettingsChange: (
                 <input
                   type="text"
                   value={pathMovies}
-                  onChange={(e) => setPathMovies(e.target.value)}
-                  className="w-full h-10 pl-4 pr-10 bg-gray-50 dark:bg-slate-800 rounded-lg text-xs font-mono border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 focus:outline-[#3b82f6]"
+                  onClick={() => triggerFolderBrowser('movies', pathMovies)}
+                  className="w-full h-10 pl-24 pr-10 bg-gray-50 dark:bg-slate-800 rounded-lg text-xs font-mono border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 focus:outline-none focus:border-indigo-500 cursor-pointer"
                   placeholder="D:\Media\Movies"
+                  readOnly
                 />
-                <Folder className="absolute right-3 top-3 w-4.5 h-4.5 text-gray-400" />
+                <Folder className="absolute right-3 top-3 w-4.5 h-4.5 text-indigo-500 cursor-pointer" onClick={() => triggerFolderBrowser('movies', pathMovies)} />
+                <button
+                  type="button"
+                  onClick={() => triggerFolderBrowser('movies', pathMovies)}
+                  className="absolute left-2 top-2 h-6 px-2 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-650 dark:text-indigo-400 text-[10px] font-bold rounded cursor-pointer transition-colors"
+                >
+                  انتخاب پوشه
+                </button>
               </div>
             </div>
 
@@ -244,11 +304,42 @@ export default function SettingsPage({ onSettingsChange }: { onSettingsChange: (
                 <input
                   type="text"
                   value={pathSeries}
-                  onChange={(e) => setPathSeries(e.target.value)}
-                  className="w-full h-10 pl-4 pr-10 bg-gray-50 dark:bg-slate-800 rounded-lg text-xs font-mono border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 focus:outline-[#3b82f6]"
+                  onClick={() => triggerFolderBrowser('series', pathSeries)}
+                  className="w-full h-10 pl-24 pr-10 bg-gray-50 dark:bg-slate-800 rounded-lg text-xs font-mono border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 focus:outline-none focus:border-indigo-500 cursor-pointer"
                   placeholder="D:\Media\Series"
+                  readOnly
                 />
-                <Folder className="absolute right-3 top-3 w-4.5 h-4.5 text-gray-400" />
+                <Folder className="absolute right-3 top-3 w-4.5 h-4.5 text-indigo-500 cursor-pointer" onClick={() => triggerFolderBrowser('series', pathSeries)} />
+                <button
+                  type="button"
+                  onClick={() => triggerFolderBrowser('series', pathSeries)}
+                  className="absolute left-2 top-2 h-6 px-2 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-650 dark:text-indigo-400 text-[10px] font-bold rounded cursor-pointer transition-colors"
+                >
+                  انتخاب پوشه
+                </button>
+              </div>
+            </div>
+
+            {/* Default music path */}
+            <div className="space-y-1.5">
+              <label className="text-[11px] font-bold text-gray-555 block">مسیر پیش‌فرض ذخیره‌سازی فایل‌های صوتی عمومی</label>
+              <div className="relative">
+                <input
+                  type="text"
+                  value={pathMusic}
+                  onClick={() => triggerFolderBrowser('music', pathMusic)}
+                  className="w-full h-10 pl-24 pr-10 bg-gray-50 dark:bg-slate-800 rounded-lg text-xs font-mono border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 focus:outline-none focus:border-indigo-500 cursor-pointer"
+                  placeholder="D:\Media\Music"
+                  readOnly
+                />
+                <Folder className="absolute right-3 top-3 w-4.5 h-4.5 text-indigo-500 cursor-pointer" onClick={() => triggerFolderBrowser('music', pathMusic)} />
+                <button
+                  type="button"
+                  onClick={() => triggerFolderBrowser('music', pathMusic)}
+                  className="absolute left-2 top-2 h-6 px-2 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-650 dark:text-indigo-400 text-[10px] font-bold rounded cursor-pointer transition-colors"
+                >
+                  انتخاب پوشه
+                </button>
               </div>
             </div>
 
@@ -280,17 +371,81 @@ export default function SettingsPage({ onSettingsChange }: { onSettingsChange: (
             </div>
 
             {/* Backups folder storage */}
-            <div className="space-y-1.5 pb-2">
+            <div className="space-y-1.5">
               <label className="text-[11px] font-bold text-gray-505 block">پوشه ذخیره‌سازی فایل‌های پشتیبان دیتابیس</label>
               <div className="relative">
                 <input
                   type="text"
                   value={pathBackups}
-                  onChange={(e) => setPathBackups(e.target.value)}
-                  className="w-full h-10 pl-4 pr-10 bg-gray-50 dark:bg-slate-800 rounded-lg text-xs font-mono border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 focus:outline-[#3b82f6]"
+                  onClick={() => triggerFolderBrowser('backups', pathBackups)}
+                  className="w-full h-10 pl-24 pr-10 bg-gray-50 dark:bg-slate-800 rounded-lg text-xs font-mono border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 focus:outline-none focus:border-indigo-500 cursor-pointer"
                   placeholder="D:\Media\Backups"
+                  readOnly
                 />
-                <Folder className="absolute right-3 top-3 w-4.5 h-4.5 text-gray-400" />
+                <Folder className="absolute right-3 top-3 w-4.5 h-4.5 text-indigo-500 cursor-pointer" onClick={() => triggerFolderBrowser('backups', pathBackups)} />
+                <button
+                  type="button"
+                  onClick={() => triggerFolderBrowser('backups', pathBackups)}
+                  className="absolute left-2 top-2 h-6 px-2 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-650 dark:text-indigo-400 text-[10px] font-bold rounded cursor-pointer transition-colors"
+                >
+                  انتخاب پوشه
+                </button>
+              </div>
+            </div>
+
+            {/* Shop Information Section */}
+            <div className="border-t border-gray-150 dark:border-gray-800 pt-4 mt-4 space-y-4">
+              <div>
+                <h4 className="text-xs font-bold text-indigo-600 dark:text-indigo-400">اطلاعات فروشگاه و فاکتور چاپی</h4>
+                <p className="text-[10px] text-gray-400 mt-0.5">مشخصات مغازه شما که در بالای فاکتورهای چاپی و بخش‌های مختلف برنامه نقش می‌بندد.</p>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <label className="text-[11px] font-bold text-gray-555 block">نام فروشگاه / مغازه</label>
+                  <input
+                    type="text"
+                    value={shopName}
+                    onChange={(e) => setShopName(e.target.value)}
+                    className="w-full h-10 px-3 bg-gray-50 dark:bg-slate-800 rounded-lg text-xs font-medium border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 focus:outline-none focus:border-indigo-500"
+                    placeholder="مثال: خدمات کامپیوتری پارس تک"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="text-[11px] font-bold text-gray-555 block">شماره تماس اصلی</label>
+                  <input
+                    type="text"
+                    value={shopPhone}
+                    onChange={(e) => setShopPhone(e.target.value)}
+                    className="w-full h-10 px-3 bg-gray-50 dark:bg-slate-800 rounded-lg text-xs font-medium border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 focus:outline-none focus:border-indigo-500 text-right"
+                    placeholder="مثال: 021-88888888"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-1.5 col-span-1">
+                  <label className="text-[11px] font-bold text-gray-555 block">شماره تماس دوم / همراه</label>
+                  <input
+                    type="text"
+                    value={shopPhoneSecondary}
+                    onChange={(e) => setShopPhoneSecondary(e.target.value)}
+                    className="w-full h-10 px-3 bg-gray-50 dark:bg-slate-800 rounded-lg text-xs font-medium border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 focus:outline-none focus:border-indigo-500 text-right"
+                    placeholder="مثال: 09123456789"
+                  />
+                </div>
+
+                <div className="space-y-1.5 col-span-1">
+                  <label className="text-[11px] font-bold text-gray-555 block">آدرس دقیق فروشگاه</label>
+                  <input
+                    type="text"
+                    value={shopAddress}
+                    onChange={(e) => setShopAddress(e.target.value)}
+                    className="w-full h-10 px-3 bg-gray-50 dark:bg-slate-800 rounded-lg text-xs font-medium border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 focus:outline-none focus:border-indigo-500"
+                    placeholder="مثال: اصفهان، خیابان بزرگمهر، نبش کوچه ۱۲"
+                  />
+                </div>
               </div>
             </div>
 

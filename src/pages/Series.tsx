@@ -46,6 +46,11 @@ export default function SeriesPage({ onAddToCart, cartItems = [], activeCustomer
   // Filters
   const [filterCountry, setFilterCountry] = useState('');
   const [filterLanguage, setFilterLanguage] = useState('');
+  const [filterGenre, setFilterGenre] = useState('');
+  const [filterYear, setFilterYear] = useState('');
+  const [filterQuality, setFilterQuality] = useState('');
+  const [filterMinImdb, setFilterMinImdb] = useState('');
+  const [filterCrew, setFilterCrew] = useState('');
   const [sortBy, setSortBy] = useState<'titleFa' | 'year' | 'imdbRating' | 'addedAt'>('addedAt');
   const [sortOrder, setSortOrder] = useState<'desc' | 'asc'>('desc');
   const [showFilters, setShowFilters] = useState(false);
@@ -181,18 +186,15 @@ export default function SeriesPage({ onAddToCart, cartItems = [], activeCustomer
     }
   };
 
-  const handlePickEpisodeFilePath = async () => {
+  const handlePickEpisodeFilePath = () => {
     if (window.electronAPI) {
-      try {
-        const path = await window.electronAPI.selectFile();
-        if (path) {
-          setEpisodeFormFile(path);
-        }
-      } catch (err) {
-        console.error('Failed to select episode path:', err);
-      }
+      window.electronAPI.selectFile().then((path: string) => {
+        if (path) setEpisodeFormFile(path);
+      }).catch((err: any) => {
+        console.error('Failed to select file natively:', err);
+      });
     } else {
-      const inputPath = window.prompt('(شبیه‌ساز آنلاین) آدرس فیزیکی فایل این قسمت را وارد کنید:', episodeFormFile || 'D:\\Media\\Series\\Episode.mkv');
+      const inputPath = window.prompt('(شبیه‌ساز آنلاین) آدرس فیزیکی فایل این قسمت را وارد کنید:', episodeFormFile || 'D:\\Media\\Series\\EpisodeName.mkv');
       if (inputPath !== null) {
         setEpisodeFormFile(inputPath);
       }
@@ -490,6 +492,14 @@ export default function SeriesPage({ onAddToCart, cartItems = [], activeCustomer
     alert('فاکتور فروش با موفقیت به سرور مالی افزوده و سود خالص آن ثبت شد.');
   };
 
+  // Helper to convert Persian numerals to English numerals
+  const toGregorianNumStr = (str: string | number | undefined | null): string => {
+    if (str === undefined || str === null) return '';
+    return str.toString()
+      .replace(/[۰-۹]/g, (d) => String.fromCharCode(d.charCodeAt(0) - 1776))
+      .replace(/[٠-٩]/g, (d) => String.fromCharCode(d.charCodeAt(0) - 1632));
+  };
+
   // Filter List Logic
   const filteredSeries = seriesList.filter(item => {
     const matchesCategory = selectedCategory === 'همه' || item.category === selectedCategory;
@@ -501,8 +511,20 @@ export default function SeriesPage({ onAddToCart, cartItems = [], activeCustomer
 
     const matchesCountry = !filterCountry || item.country.includes(filterCountry);
     const matchesLanguage = !filterLanguage || item.language.includes(filterLanguage);
+    const matchesGenre = !filterGenre || (item.genres && item.genres.some(g => g.includes(filterGenre)));
+    const matchesYear = !filterYear || toGregorianNumStr(item.year).includes(toGregorianNumStr(filterYear));
+    const matchesQuality = !filterQuality || (item.quality && item.quality.toLowerCase().includes(filterQuality.toLowerCase()));
+    
+    const imdbVal = parseFloat(toGregorianNumStr(item.imdbRating)) || 0;
+    const minImdbVal = parseFloat(toGregorianNumStr(filterMinImdb)) || 0;
+    const matchesMinImdb = !filterMinImdb || imdbVal >= minImdbVal;
+    
+    const matchesCrew = !filterCrew || 
+      item.director.toLowerCase().includes(filterCrew.toLowerCase()) ||
+      item.actors.toLowerCase().includes(filterCrew.toLowerCase()) ||
+      (item.writer && item.writer.toLowerCase().includes(filterCrew.toLowerCase()));
 
-    return matchesCategory && matchesSearch && matchesCountry && matchesLanguage;
+    return matchesCategory && matchesSearch && matchesCountry && matchesLanguage && matchesGenre && matchesYear && matchesQuality && matchesMinImdb && matchesCrew;
   });
 
   // Sort
@@ -526,6 +548,9 @@ export default function SeriesPage({ onAddToCart, cartItems = [], activeCustomer
   const totalItems = sortedSeries.length;
   const totalPages = Math.ceil(totalItems / pageSize) || 1;
   const paginatedSeries = sortedSeries.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+
+  // Helper to extract unique genres present in seriesList
+  const allAvailableGenres = Array.from(new Set(seriesList.flatMap(s => s.genres || [])));
 
   return (
     <div className="space-y-6" id="series-tab-content">
@@ -610,50 +635,155 @@ export default function SeriesPage({ onAddToCart, cartItems = [], activeCustomer
 
         {/* Filters dropdown parameters */}
         {showFilters && (
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-3 pt-3 border-t border-gray-100 dark:border-gray-800" id="series-advanced-filters">
-            <div className="space-y-1">
-              <label className="text-[10px] font-bold text-gray-500 block">کشور سازنده</label>
-              <input
-                type="text"
-                placeholder="کره جنوبی، ایران، آمریکا..."
-                value={filterCountry}
-                onChange={(e) => { setFilterCountry(e.target.value); setCurrentPage(1); }}
-                className="w-full h-8 px-2.5 bg-gray-50 dark:bg-slate-800 rounded-md text-[11px] border border-gray-200 dark:border-gray-700 text-gray-800 dark:text-gray-200 focus:outline-none focus:border-sky-500"
-              />
+          <div className="space-y-4 pt-4 border-t border-gray-100 dark:border-gray-800 animate-fadeIn" id="series-advanced-filters">
+            <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-3">
+              {/* Country search */}
+              <div className="space-y-1">
+                <label className="text-[10px] font-bold text-gray-500 block">کشور سازنده</label>
+                <input
+                  type="text"
+                  placeholder="کره جنوبی، ایران، آمریکا..."
+                  value={filterCountry}
+                  onChange={(e) => { setFilterCountry(e.target.value); setCurrentPage(1); }}
+                  className="w-full h-8 px-2.5 bg-gray-50 dark:bg-slate-800 rounded-md text-[11px] border border-gray-200 dark:border-gray-750 text-gray-850 dark:text-gray-200 focus:outline-none focus:border-sky-500 placeholder-gray-450"
+                />
+              </div>
+
+              {/* Language filter */}
+              <div className="space-y-1">
+                <label className="text-[10px] font-bold text-gray-500 block">زبان سریال</label>
+                <select
+                  value={filterLanguage}
+                  onChange={(e) => { setFilterLanguage(e.target.value); setCurrentPage(1); }}
+                  className="w-full h-8 px-2 bg-gray-50 dark:bg-slate-800 rounded-md text-[11px] border border-gray-200 dark:border-gray-750 text-gray-850 dark:text-gray-200 focus:outline-none focus:border-sky-500 cursor-pointer"
+                  id="filter-language-series"
+                >
+                  <option value="">همه زبان‌ها</option>
+                  <option value="دوبله فارسی">دوبله فارسی</option>
+                  <option value="زبان اصلی">زبان اصلی</option>
+                  <option value="دوزبانه (دوبله و زبان اصلی)">دوزبانه (دوبله و زبان اصلی)</option>
+                </select>
+              </div>
+
+              {/* Genre filter */}
+              <div className="space-y-1">
+                <label className="text-[10px] font-bold text-gray-500 block">ژانر</label>
+                <select
+                  value={filterGenre}
+                  onChange={(e) => { setFilterGenre(e.target.value); setCurrentPage(1); }}
+                  className="w-full h-8 px-2 bg-gray-50 dark:bg-slate-800 rounded-md text-[11px] border border-gray-200 dark:border-gray-750 text-gray-850 dark:text-gray-205 focus:outline-none focus:border-sky-500 cursor-pointer"
+                >
+                  <option value="">همه ژانرها</option>
+                  {allAvailableGenres.map(g => (
+                    <option key={g} value={g}>{g}</option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Year filter */}
+              <div className="space-y-1">
+                <label className="text-[10px] font-bold text-gray-500 block">سال انتشار</label>
+                <input
+                  type="text"
+                  placeholder="۱۴۰۳ یا ۲۰۲۴"
+                  value={filterYear}
+                  onChange={(e) => { setFilterYear(e.target.value); setCurrentPage(1); }}
+                  className="w-full h-8 px-2.5 bg-gray-50 dark:bg-slate-800 rounded-md text-[11px] border border-gray-200 dark:border-gray-750 text-gray-850 dark:text-gray-200 focus:outline-none focus:border-sky-500 placeholder-gray-450"
+                />
+              </div>
+
+              {/* Quality selector */}
+              <div className="space-y-1">
+                <label className="text-[10px] font-bold text-gray-500 block">کیفیت فیلم</label>
+                <select
+                  value={filterQuality}
+                  onChange={(e) => { setFilterQuality(e.target.value); setCurrentPage(1); }}
+                  className="w-full h-8 px-2 bg-gray-50 dark:bg-slate-800 rounded-md text-[11px] border border-gray-200 dark:border-gray-750 text-gray-850 dark:text-gray-200 focus:outline-none focus:border-sky-500 cursor-pointer"
+                >
+                  <option value="">همه کیفیت‌ها</option>
+                  <option value="1080p">1080p</option>
+                  <option value="720p">720p</option>
+                  <option value="4K">4K UHD</option>
+                  <option value="BluRay">BluRay</option>
+                  <option value="Web-DL">Web-DL</option>
+                </select>
+              </div>
+
+              {/* IMDb filter */}
+              <div className="space-y-1">
+                <label className="text-[10px] font-bold text-gray-500 block">امتیاز بندی IMDb</label>
+                <select
+                  value={filterMinImdb}
+                  onChange={(e) => { setFilterMinImdb(e.target.value); setCurrentPage(1); }}
+                  className="w-full h-8 px-2 bg-gray-50 dark:bg-slate-800 rounded-md text-[11px] border border-gray-200 dark:border-gray-750 text-gray-850 dark:text-gray-200 focus:outline-none focus:border-sky-500 cursor-pointer"
+                >
+                  <option value="">همه امتیازها</option>
+                  <option value="5">۵ و بالاتر</option>
+                  <option value="6">۶ و بالاتر</option>
+                  <option value="7">۷ و بالاتر</option>
+                  <option value="8">۸ و بالاتر</option>
+                  <option value="9">۹ و بالاتر</option>
+                </select>
+              </div>
+
+              {/* Specific Crew search */}
+              <div className="space-y-1 col-span-1 md:col-span-2 lg:col-span-1">
+                <label className="text-[10px] font-bold text-gray-500 block">عوامل (کارگردان/بازیگر)</label>
+                <input
+                  type="text"
+                  placeholder="جستجوی همکاران..."
+                  value={filterCrew}
+                  onChange={(e) => { setFilterCrew(e.target.value); setCurrentPage(1); }}
+                  className="w-full h-8 px-2.5 bg-gray-50 dark:bg-slate-800 rounded-md text-[11px] border border-gray-200 dark:border-gray-750 text-gray-850 dark:text-gray-200 focus:outline-none focus:border-sky-500 placeholder-gray-450"
+                />
+              </div>
+
+              {/* Sorting and Reset Controls */}
+              <div className="flex gap-1.5 pt-4 lg:pt-0 col-span-2 md:col-span-4 lg:col-span-1 items-end justify-between font-sans">
+                <div className="flex-1 space-y-1">
+                  <label className="text-[10px] font-bold text-gray-500 block">ترتیب بر اساس</label>
+                  <select
+                    value={sortBy}
+                    onChange={(e) => setSortBy(e.target.value as any)}
+                    className="w-full h-8 px-2 bg-gray-50 dark:bg-slate-800 rounded-md text-[11px] border border-gray-200 dark:border-gray-750 text-gray-850 dark:text-gray-200 focus:outline-none focus:border-sky-500 cursor-pointer"
+                  >
+                    <option value="addedAt">تاریخ ثبت</option>
+                    <option value="year">سال انتشار</option>
+                    <option value="imdbRating">رتبه IMDB</option>
+                    <option value="titleFa">نام فارسی</option>
+                  </select>
+                </div>
+
+                <button
+                  onClick={() => setSortOrder(sortOrder === 'desc' ? 'asc' : 'desc')}
+                  className="h-8 w-8 flex items-center justify-center bg-gray-100 hover:bg-gray-150 dark:bg-[#1e293b] hover:dark:bg-slate-800 text-gray-600 dark:text-gray-300 rounded-md border border-gray-200 dark:border-gray-750 cursor-pointer text-xs font-semibold shrink-0"
+                  title={sortOrder === 'desc' ? 'نزولی' : 'صعودی'}
+                >
+                  {sortOrder === 'desc' ? '▼' : '▲'}
+                </button>
+              </div>
             </div>
 
-            <div className="space-y-1">
-              <label className="text-[10px] font-bold text-gray-500 block">زبان سریال</label>
-              <input
-                type="text"
-                value={filterLanguage}
-                onChange={(e) => { setFilterLanguage(e.target.value); setCurrentPage(1); }}
-                className="w-full h-8 px-2.5 bg-gray-50 dark:bg-slate-800 rounded-md text-[11px] border border-gray-200 dark:border-gray-700 text-gray-800 dark:text-gray-200 focus:outline-none focus:border-sky-500"
-              />
-            </div>
-
-            <div className="space-y-1">
-              <label className="text-[10px] font-bold text-gray-500 block">بر اساس اولویت</label>
-              <select
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value as any)}
-                className="w-full h-8 px-2 bg-gray-50 dark:bg-slate-800 rounded-md text-[11px] border border-gray-200 dark:border-gray-700 text-gray-808 dark:text-gray-200 cursor-pointer"
-              >
-                <option value="addedAt">تاریخ ثبت</option>
-                <option value="year">سال انتشار</option>
-                <option value="imdbRating">رتبه IMDB</option>
-                <option value="titleFa">نام فارسی</option>
-              </select>
-            </div>
-
-            <div className="space-y-1">
-              <label className="text-[10px] font-bold text-gray-500 block">جهت مرتب‌سازی</label>
+            {/* Clear filters trigger row */}
+            <div className="flex justify-end pt-1">
               <button
-                onClick={() => setSortOrder(sortOrder === 'desc' ? 'asc' : 'desc')}
-                className="w-full h-8 bg-gray-100 dark:bg-slate-850 hover:bg-gray-200 dark:hover:bg-slate-800 text-xs font-semibold rounded-md border border-gray-200 dark:border-gray-700 flex items-center justify-center gap-2 cursor-pointer text-gray-700 dark:text-gray-300"
+                onClick={() => {
+                  setFilterCountry('');
+                  setFilterLanguage('');
+                  setFilterGenre('');
+                  setFilterYear('');
+                  setFilterQuality('');
+                  setFilterMinImdb('');
+                  setFilterCrew('');
+                  setSortBy('addedAt');
+                  setSortOrder('desc');
+                  setSearchQuery('');
+                  setSelectedCategory('همه');
+                  setCurrentPage(1);
+                }}
+                className="px-3.5 py-1 text-[10px] font-extrabold text-red-650 hover:text-red-750 bg-red-50 hover:bg-red-100 dark:bg-red-950/20 dark:hover:bg-red-950/45 rounded transition-colors cursor-pointer"
               >
-                <span>{sortOrder === 'desc' ? 'نزولی (بیشترین)' : 'صعودی (کمترین)'}</span>
-                <span>{sortOrder === 'desc' ? '▼' : '▲'}</span>
+                پاکسازی تمامی فیلترها ×
               </button>
             </div>
           </div>

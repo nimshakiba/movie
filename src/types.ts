@@ -101,6 +101,26 @@ export interface DefaultPaths {
   movies: string;
   series: string;
   backups: string;
+  music?: string;
+}
+
+export interface Song {
+  id: string;
+  titleFa: string;
+  titleEn?: string;
+  artist: string;
+  duration: number; // in seconds, e.g. 210
+  quality: string; // e.g. "320kbps", "128kbps"
+  filePath: string;
+  tags: string[]; // e.g. ["شاد", "ماشین", "پاپ"]
+  addedAt: string;
+}
+
+export interface MusicPlaylist {
+  id: string;
+  name: string; // e.g. "شاد"
+  description?: string;
+  color?: string; // category tag badge colors for gorgeous presentation
 }
 
 export interface AppSettings {
@@ -109,6 +129,10 @@ export interface AppSettings {
   pageSize: 20 | 50 | 100;
   defaultMoviePrice: number; // Single fixed sale price per movie copy (e.g., 2000 Tomans)
   defaultSeriesPrice: number; // Single fixed sale price per series episode (e.g., 1500 Tomans)
+  shopName?: string;
+  shopAddress?: string;
+  shopPhone?: string;
+  shopPhoneSecondary?: string;
 }
 
 declare global {

@@ -1,6 +1,6 @@
 {
-  "name": "مدیا سنتر",
-  "description": "برنامه دسکتاپ مدیریت فیلم، سریال و فروش مدیا سنتر (فارسی)",
+  "name": "",
+  "description": "",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

@@ -31,6 +31,7 @@ export default function SalesPage() {
   const [filterStartDate, setFilterStartDate] = useState('');
   const [filterEndDate, setFilterEndDate] = useState('');
   const [selectedSaleDetail, setSelectedSaleDetail] = useState<Sale | null>(null);
+  const [shopSettings, setShopSettings] = useState<any>(null);
 
   useEffect(() => {
     refreshData();
@@ -38,6 +39,7 @@ export default function SalesPage() {
 
   const refreshData = () => {
     setSales(dbService.getSales());
+    setShopSettings(dbService.getSettings());
   };
 
   const handleDeleteSale = (id: string, e: React.MouseEvent) => {
@@ -295,7 +297,7 @@ export default function SalesPage() {
                         {/* Invoice preview */}
                         <button
                           onClick={() => setSelectedSaleDetail(sale)}
-                          className="p-1 px-2.5 bg-gray-50 hover:bg-gray-150 dark:bg-slate-800 dark:hover:bg-slate-700 text-gray-600 dark:text-gray-300 rounded border border-gray-200 dark:border-gray-700 text-[10px] font-bold cursor-pointer"
+                          className="p-1 px-2.5 bg-gray-50 hover:bg-gray-150 dark:bg-slate-800 dark:hover:bg-slate-705 text-gray-650 dark:text-gray-300 rounded border border-gray-200 dark:border-gray-700 text-[10px] font-bold cursor-pointer"
                           title="نمایش فاکتور"
                         >
                           مشاهده فاکتور
@@ -303,9 +305,8 @@ export default function SalesPage() {
                         {/* Delete sale entry */}
                         <button
                           onClick={(e) => handleDeleteSale(sale.id, e)}
-                          className="p-1.5 text-gray-400 hover:text-red-500 rounded transition-colors"
+                          className="p-1.5 text-gray-400 hover:text-red-500 rounded transition-colors cursor-pointer"
                           title="لغو و بازگرداندن فروش"
-                          id={`btn-del-sale-${sale.id}`}
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -322,19 +323,26 @@ export default function SalesPage() {
 
       {/* PRINTABLE CUSTOMER RECEIPT INVOICE MODAL 📄 */}
       {selectedSaleDetail && (
-        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 overflow-y-auto" id="invoice-modal">
-          <div className="bg-white dark:bg-[#1e293b] w-full max-w-lg rounded-xl shadow-2xl overflow-hidden animate-scaleIn border border-gray-200 dark:border-gray-800 text-gray-850 dark:text-gray-150 flex flex-col">
+        <div 
+          className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 overflow-y-auto cursor-pointer animate-fadeIn" 
+          onClick={() => setSelectedSaleDetail(null)}
+          id="invoice-modal"
+        >
+          <div 
+            className="bg-white dark:bg-[#1e293b] w-full max-w-lg rounded-xl shadow-2xl overflow-hidden animate-scaleIn border border-gray-200 dark:border-gray-800 text-gray-850 dark:text-gray-150 flex flex-col max-h-[92vh] print:max-h-none print:overflow-visible cursor-default"
+            onClick={(e) => e.stopPropagation()}
+          >
             
             {/* Modal actions panel top */}
-            <div className="px-5 py-3.5 bg-gray-50 dark:bg-slate-850 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between z-10 no-print">
+            <div className="px-5 py-3.5 bg-gray-50 dark:bg-slate-850 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between z-10 no-print shrink-0">
               <span className="text-xs font-bold text-gray-500 flex items-center gap-1">
                 <Printer className="w-4 h-4 text-indigo-500" />
-                <span>صدور فاکتور مالکی و چاپی</span>
+                <span>صدور فاکتور رسمی و چاپی</span>
               </span>
-              <div className="flex gap-2">
+              <div className="flex items-center gap-2">
                 <button
                   onClick={() => window.print()}
-                  className="flex items-center gap-1 px-3 py-1 bg-indigo-600 hover:bg-indigo-700 text-white rounded text-[10px] font-bold cursor-pointer"
+                  className="flex items-center gap-1 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded text-[10px] font-bold cursor-pointer transition-all animate-pulse"
                   id="btn-print-action"
                 >
                   <Printer className="w-3.5 h-3.5" />
@@ -342,125 +350,149 @@ export default function SalesPage() {
                 </button>
                 <button 
                   onClick={() => setSelectedSaleDetail(null)}
-                  className="p-1 px-2.5 bg-gray-200 hover:bg-gray-300 dark:bg-slate-800 text-gray-500 rounded text-[10px] font-bold"
+                  className="flex items-center gap-1.5 px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded text-[10px] font-bold cursor-pointer transition-all"
                 >
-                  بستن
+                  <X className="w-3.5 h-3.5" />
+                  <span>بستن فاکتور</span>
                 </button>
               </div>
             </div>
 
-            {/* Visual Invoice Paper - Printable printable section */}
-            <div className="p-6 space-y-6 bg-white text-slate-900 font-sans print:p-0" id="invoice-printable-area">
+            {/* Scrollable container to prevent overflow issues */}
+            <div className="flex-1 overflow-y-auto print:overflow-visible print:max-h-none">
               
-              {/* Header Invoice branding */}
-              <div className="flex items-center justify-between pb-4 border-b-2 border-gray-900">
-                <div className="text-right">
-                  <h1 className="text-lg font-bold tracking-tight text-gray-900 flex items-center gap-1.5 font-extrabold">
-                    <CreditCard className="w-5 h-5 text-indigo-600" />
-                    <span>فروشگاه فرهنگی مدیا سنتر</span>
-                  </h1>
-                  <p className="text-[10px] text-gray-500 mt-1 font-bold">بزرگ‌ترین مرجع آفلاین فیلم، سریال و انیمیشن</p>
-                </div>
-                <div className="text-left leading-relaxed">
-                  <div className="text-[10px] bg-indigo-50 text-indigo-700 px-2.5 py-1 rounded font-bold inline-block">فاکتور رسمی فروش دیجیتال</div>
-                  <p className="text-[10px] text-gray-550 mt-1.5 font-bold font-mono">سند شماره: SMC-{selectedSaleDetail.id.slice(-6).toUpperCase()}</p>
-                </div>
-              </div>
+              {/* Visual Invoice Paper - Printable printable section */}
+              <div className="p-6 space-y-6 bg-white text-slate-900 font-sans print:p-0" id="invoice-printable-area">
 
-              {/* Invoice details, cashier & customer */}
-              <div className="grid grid-cols-2 gap-4 text-[11px] bg-slate-50 p-4 rounded-lg border border-slate-200">
-                <div className="space-y-1">
-                  <p className="text-gray-500">خریدار گرامی:</p>
-                  <strong className="text-gray-900 text-xs font-extrabold">{selectedSaleDetail.customerName}</strong>
+                
+                {/* Header Invoice branding */}
+                <div className="flex items-center justify-between pb-4 border-b-2 border-gray-900">
+                  <div className="text-right">
+                    <h1 className="text-lg font-bold tracking-tight text-gray-900 flex items-center gap-1.5 font-extrabold">
+                      <CreditCard className="w-5 h-5 text-indigo-600" />
+                      <span>{shopSettings?.shopName || 'خدمات کامپیوتری پارس تک'}</span>
+                    </h1>
+                    {shopSettings?.shopAddress ? (
+                      <p className="text-[10px] text-gray-550 mt-1 font-bold">آدرس: {shopSettings.shopAddress}</p>
+                    ) : (
+                      <p className="text-[10px] text-gray-500 mt-1 font-bold">بزرگ‌ترین مرجع آفلاین فیلم، سریال و انیمیشن</p>
+                    )}
+                    {shopSettings?.shopPhone && (
+                      <p className="text-[10px] text-gray-550 mt-0.5 font-bold">تلفن: {toPersianNums(shopSettings.shopPhone)}</p>
+                    )}
+                  </div>
+                  <div className="text-left leading-relaxed">
+                    <div className="text-[10px] bg-indigo-50 text-indigo-700 px-2.5 py-1 rounded font-bold inline-block font-sans">فاکتور رسمی فروش دیجیتال</div>
+                    <p className="text-[10px] text-gray-550 mt-1.5 font-bold font-mono">سند شماره: SMC-{selectedSaleDetail.id.slice(-6).toUpperCase()}</p>
+                  </div>
                 </div>
-                <div className="space-y-1 text-left">
-                  <p className="text-gray-500">تاریخ صدور فاکتور:</p>
-                  <strong className="text-gray-900 font-bold">{formatPersianDate(selectedSaleDetail.date)}</strong>
-                </div>
-                <div className="space-y-1 col-span-2 border-t border-slate-205 pt-2 mt-1">
-                  <p className="text-gray-500">متصدی / صندوق‌دار:</p>
-                  <strong className="text-slate-800">امرو طاهری (مدیر سیستم)</strong>
-                </div>
-              </div>
 
-               {/* Items Table details */}
-              <div className="space-y-2">
-                <p className="text-[10.5px] font-bold text-gray-900 dark:text-white border-r-2 border-indigo-600 pr-1.5 matches-title">شرح اقلام صورت‌حساب:</p>
-                <table className="w-full text-right text-[11px] border border-slate-200 dark:border-gray-700 font-sans" dir="rtl">
-                  <thead className="bg-[#f1f5f9] dark:bg-slate-800 text-gray-700 dark:text-gray-300 border-b border-slate-200 dark:border-gray-700 font-extrabold">
-                    <tr>
-                      <th className="p-2 border-l border-slate-200 dark:border-gray-700">کد مدیا</th>
-                      <th className="p-2 border-l border-slate-205 dark:border-gray-700">شرح عنوان رسانه</th>
-                      <th className="p-2 border-l border-slate-200 dark:border-gray-700">نوع فروش مدیا</th>
-                      <th className="p-2 text-left border-l border-slate-200 dark:border-gray-700">قیمت (تومان)</th>
-                      <th className="p-2 text-center no-print">عملیات دیسک</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-200 dark:divide-gray-700">
-                    {selectedSaleDetail.items && selectedSaleDetail.items.length > 0 ? (
-                      selectedSaleDetail.items.map((item, index) => (
-                        <tr key={item.id || index} className="text-gray-900 dark:text-gray-150">
-                          <td className="p-2 border-l border-slate-200 dark:border-gray-700 font-mono">#{item.mediaId.slice(-4).toUpperCase()}</td>
-                          <td className="p-2 border-l border-slate-205 dark:border-gray-700 font-bold text-indigo-950 dark:text-indigo-300">{item.mediaTitle}</td>
-                          <td className="p-2 border-l border-slate-200 dark:border-gray-700 text-gray-500 dark:text-gray-400">{item.details}</td>
-                          <td className="p-2 text-left font-mono border-l border-slate-200 dark:border-gray-700 font-bold">{formatCurrency(item.salePrice)}</td>
-                          <td className="p-2 text-center no-print bg-gray-50/50 dark:bg-slate-900/40">
-                            {item.filePath ? (
-                              <button
-                                onClick={() => handleOpenFolder(item.filePath)}
-                                className="px-1.5 py-0.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded text-[9px] font-bold inline-flex items-center gap-1 cursor-pointer transition-colors"
-                                title="بارگیری و کپی سریع پوشه فیلم یا سریال"
-                              >
-                                <FolderOpen className="w-2.5 h-2.5" />
-                                <span>باز کردن پوشه</span>
-                              </button>
-                            ) : (
-                              <span className="text-gray-400 text-[8.5px] font-bold">بدون فایل</span>
-                            )}
+                {/* Invoice details, cashier & customer */}
+                <div className="grid grid-cols-2 gap-4 text-[11px] bg-slate-50 p-4 rounded-lg border border-slate-205">
+                  <div className="space-y-1">
+                    <p className="text-gray-500 text-[10px]">خریدار گرامی:</p>
+                    <strong className="text-gray-900 text-xs font-extrabold">{selectedSaleDetail.customerName}</strong>
+                  </div>
+                  <div className="space-y-1 text-left">
+                    <p className="text-gray-500 text-[10px]">تاریخ صدور فاکتور:</p>
+                    <strong className="text-gray-900 font-bold">{formatPersianDate(selectedSaleDetail.date)}</strong>
+                  </div>
+                  <div className="space-y-1 col-span-2 border-t border-slate-200 pt-2 mt-1">
+                    <p className="text-gray-500 text-[10px]">متصدی / صندوق‌دار:</p>
+                    <strong className="text-slate-800">مدیریت دپارتمان فروش</strong>
+                  </div>
+                </div>
+
+                 {/* Items Table details */}
+                <div className="space-y-2">
+                  <p className="text-[10.5px] font-bold text-gray-900 border-r-2 border-indigo-600 pr-1.5 matches-title">شرح اقلام صورت‌حساب:</p>
+                  <table className="w-full text-right text-[11px] border border-slate-200 font-sans" dir="rtl">
+                    <thead className="bg-[#f1f5f9] text-gray-700 border-b border-slate-200 font-extrabold">
+                      <tr>
+                        <th className="p-2 border-l border-slate-200">کد مدیا</th>
+                        <th className="p-2 border-l border-slate-200">شرح عنوان رسانه</th>
+                        <th className="p-2 border-l border-slate-200">نوع فروش مدیا</th>
+                        <th className="p-2 text-left border-l border-slate-200">قیمت (تومان)</th>
+                        <th className="p-2 text-center no-print bg-gray-100">عملیات دیسک</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-200">
+                      {selectedSaleDetail.items && selectedSaleDetail.items.length > 0 ? (
+                        selectedSaleDetail.items.map((item, index) => (
+                          <tr key={item.id || index} className="text-gray-900">
+                            <td className="p-2 border-l border-slate-200 font-mono">#{item.mediaId.slice(-4).toUpperCase()}</td>
+                            <td className="p-2 border-l border-slate-200 font-bold text-indigo-950">{item.mediaTitle}</td>
+                            <td className="p-2 border-l border-slate-200 text-gray-500">{item.details}</td>
+                            <td className="p-2 text-left font-mono border-l border-slate-200 font-bold">{formatCurrency(item.salePrice)}</td>
+                            <td className="p-2 text-center no-print bg-gray-50/50">
+                              {item.filePath ? (
+                                <button
+                                  onClick={() => handleOpenFolder(item.filePath)}
+                                  className="px-1.5 py-0.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded text-[9px] font-bold inline-flex items-center gap-1 cursor-pointer transition-colors"
+                                  title="بارگیری و کپی سریع پوشه فیلم یا سریال"
+                                >
+                                  <FolderOpen className="w-2.5 h-2.5" />
+                                  <span>باز کردن پوشه</span>
+                                </button>
+                              ) : (
+                                <span className="text-gray-400 text-[8.5px] font-bold">بدون فایل</span>
+                              )}
+                            </td>
+                          </tr>
+                        ))
+                      ) : (
+                        <tr className="text-gray-950">
+                          <td className="p-2 border-l border-slate-200 font-mono">#{selectedSaleDetail.mediaId.slice(-4).toUpperCase()}</td>
+                          <td className="p-2 border-l border-slate-200 font-bold text-indigo-950">{selectedSaleDetail.mediaTitle}</td>
+                          <td className="p-2 border-l border-slate-200 text-gray-500">{selectedSaleDetail.details}</td>
+                          <td className="p-2 text-left font-mono border-l border-slate-200 font-bold">{formatCurrency(selectedSaleDetail.salePrice)}</td>
+                          <td className="p-2 text-center no-print">
+                            <span className="text-gray-400 text-[8.5px] font-bold">بدون فایل</span>
                           </td>
                         </tr>
-                      ))
-                    ) : (
-                      <tr className="text-gray-950 dark:text-gray-100">
-                        <td className="p-2 border-l border-slate-200 dark:border-gray-700 font-mono">#{selectedSaleDetail.mediaId.slice(-4).toUpperCase()}</td>
-                        <td className="p-2 border-l border-slate-205 dark:border-gray-700 font-bold text-indigo-950 dark:text-indigo-300">{selectedSaleDetail.mediaTitle}</td>
-                        <td className="p-2 border-l border-slate-200 dark:border-gray-700 text-gray-500 dark:text-gray-400">{selectedSaleDetail.details}</td>
-                        <td className="p-2 text-left font-mono border-l border-slate-200 dark:border-gray-700 font-bold">{formatCurrency(selectedSaleDetail.salePrice)}</td>
-                        <td className="p-2 text-center no-print">
-                          <span className="text-gray-400 text-[8.5px] font-bold">بدون فایل</span>
-                        </td>
-                      </tr>
-                    )}
-                  </tbody>
-                </table>
-              </div>
-
-              {/* Calculations tally */}
-              <div className="grid grid-cols-2 pt-2 border-t-2 border-slate-300 text-xs gap-y-1.5" dir="rtl">
-                <div className="text-gray-500 font-bold">بهای ناخالص فاکتور:</div>
-                <div className="text-left font-mono text-gray-900">{formatCurrency(selectedSaleDetail.salePrice)}</div>
-
-                {selectedSaleDetail.discount > 0 && (
-                  <>
-                    <div className="text-red-500 font-bold">تخفیف نقدی مشتری:</div>
-                    <div className="text-left font-mono text-red-500">-{formatCurrency(selectedSaleDetail.discount)}</div>
-                  </>
-                )}
-
-                <div className="text-gray-900 font-black text-sm border-t border-slate-200 pt-2 shadow-sm col-span-2 flex justify-between">
-                  <span>مبلغ قابل پرداخت نهایی:</span>
-                  <span className="font-mono text-lg text-emerald-600 font-extrabold">{formatCurrency(selectedSaleDetail.salePrice - selectedSaleDetail.discount)}</span>
+                      )}
+                    </tbody>
+                  </table>
                 </div>
+
+                {/* Calculations tally */}
+                <div className="grid grid-cols-2 pt-2 border-t-2 border-slate-300 text-xs gap-y-1.5" dir="rtl">
+                  <div className="text-gray-500 font-bold">بهای ناخالص فاکتور:</div>
+                  <div className="text-left font-mono text-gray-900">{formatCurrency(selectedSaleDetail.salePrice)}</div>
+
+                  {selectedSaleDetail.discount > 0 && (
+                    <>
+                      <div className="text-red-500 font-bold">تخفیف نقدی مشتری:</div>
+                      <div className="text-left font-mono text-red-500">-{formatCurrency(selectedSaleDetail.discount)}</div>
+                    </>
+                  )}
+
+                  <div className="text-gray-900 font-black text-sm border-t border-slate-200 pt-2 col-span-2 flex justify-between">
+                    <span>مبلغ قابل پرداخت نهایی:</span>
+                    <span className="font-mono text-lg text-emerald-600 font-extrabold">{formatCurrency(selectedSaleDetail.salePrice - selectedSaleDetail.discount)}</span>
+                  </div>
+                </div>
+
+                <div className="pt-4 flex items-center justify-between border-t border-dashed border-slate-300 text-[10px] text-gray-500">
+                  <span className="flex items-center gap-1 text-emerald-600 font-bold">
+                    <Check className="w-4 h-4 text-emerald-500" />
+                    <span>تسویه شده / پرداخت نقدی</span>
+                  </span>
+                  <span className="italic font-bold">مهر و امضای: {shopSettings?.shopName || 'صندوق‌دار'}</span>
+                </div>
+
               </div>
 
-              <div className="pt-4 flex items-center justify-between border-t border-dashed border-slate-300 text-[10px] text-gray-500">
-                <span className="flex items-center gap-1 text-emerald-600 font-bold">
-                  <Check className="w-4 h-4 text-emerald-500" />
-                  <span>تصفیه شده / نقدی</span>
-                </span>
-                <span className="italic">مهر و امضای فروشگاه سنتر مدیا</span>
-              </div>
+            </div>
 
+            {/* Modal Action Panel Bottom (Prominent close option) */}
+            <div className="px-5 py-3.5 bg-gray-50 dark:bg-slate-850 border-t border-gray-150 dark:border-gray-800 flex justify-end shrink-0 no-print">
+              <button 
+                onClick={() => setSelectedSaleDetail(null)}
+                className="px-5 py-1.5 bg-gray-200 hover:bg-gray-250 dark:bg-slate-800 dark:hover:bg-slate-705 text-gray-650 dark:text-gray-200 rounded-lg text-xs font-bold transition-all cursor-pointer"
+              >
+                بستن فاکتور (برگشت)
+              </button>
             </div>
 
           </div>

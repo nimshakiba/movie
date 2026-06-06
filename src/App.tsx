@@ -27,7 +27,9 @@ import {
   HelpCircle,
   RefreshCw,
   FolderOpen,
-  Info
+  Info,
+  Sun,
+  Moon
 } from 'lucide-react';
 
 export default function App() {
@@ -92,6 +94,19 @@ export default function App() {
       root.classList.remove('dark');
     }
   }, [appSettings.theme]);
+
+  // Quick theme toggler with database persistence
+  const toggleTheme = () => {
+    const newTheme = appSettings.theme === 'dark' ? 'light' : 'dark';
+    const updatedSettings = {
+      ...appSettings,
+      theme: newTheme
+    };
+    dbService.updateSettings(updatedSettings);
+    setAppSettings(updatedSettings);
+    // Dispatch custom event to notify other mounted components (like settings page)
+    window.dispatchEvent(new Event('theme_changed'));
+  };
 
   // Deep linking callback: Go to movies or series catalog on request
   const handleViewMedia = (type: 'movie' | 'series', id: string) => {
@@ -166,9 +181,30 @@ export default function App() {
           </div>
         </div>
 
-        {/* Left section (active status path displayed clearly) */}
-        <div className="text-[10px] font-mono text-gray-400 font-bold bg-gray-50 dark:bg-slate-850 px-3 py-1 rounded border border-gray-150 dark:border-gray-705">
-          {appSettings.defaultPaths.movies} \ db_sqlite.sys \ indexeddb_movies
+        {/* Left section (active status path & theme toggle displayed clearly) */}
+        <div className="flex items-center gap-2.5">
+          <button
+            onClick={toggleTheme}
+            className="p-1 px-2 hover:bg-gray-100 active:bg-gray-150 dark:hover:bg-slate-800 dark:active:bg-slate-700 text-gray-600 dark:text-gray-300 rounded border border-gray-200 dark:border-gray-700 text-[10px] font-bold cursor-pointer flex items-center gap-1.5 transition-all"
+            id="header-theme-toggle"
+            title="تغییر سریع تم (روز / شب)"
+          >
+            {appSettings.theme === 'dark' ? (
+              <>
+                <Sun className="w-3 h-3 text-amber-500 fill-amber-500" />
+                <span className="font-semibold text-amber-500">روز</span>
+              </>
+            ) : (
+              <>
+                <Moon className="w-3 h-3 text-indigo-500 fill-indigo-500" />
+                <span className="font-semibold text-slate-700">شب</span>
+              </>
+            )}
+          </button>
+
+          <div className="hidden sm:block text-[10px] font-mono text-gray-400 font-bold bg-gray-50 dark:bg-slate-850 px-3 py-1 rounded border border-gray-150 dark:border-gray-705">
+            {appSettings.defaultPaths.movies} \ db_sqlite.sys \ indexeddb_movies
+          </div>
         </div>
       </header>
 
@@ -207,8 +243,8 @@ export default function App() {
 
           {/* Quick instructions & branding */}
           <div className="bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800/80 p-3.5 rounded-xl space-y-2">
-            <span className="text-[10px] bg-indigo-500/10 text-indigo-500 px-2 py-0.5 rounded font-extrabold">نسخه و کپی‌رایت</span>
-            <p className="text-[10px] text-gray-450 leading-relaxed font-semibold">توسعه یافته بر پایه فریمورک Electron و React کاملاً فارسی با پشتیبانی از حسابداری و آرشیو فایل‌ها.</p>
+            <span className="text-[10px] bg-indigo-500/10 text-indigo-500 px-2 py-0.5 rounded font-extrabold">نسخه 1.0.1</span>
+            <p className="text-[10px] text-gray-450 leading-relaxed font-semibold">برنامه مدیریت فیلم و سریال های سیستم. طراحی و توسعه توسط خدمات کامپیوتری پارس تک (مصطفی اکرادی) 09380072019</p>
           </div>
         </nav>
 
